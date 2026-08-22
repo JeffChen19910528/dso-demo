@@ -2,6 +2,22 @@
 
 Sample spring application with Jenkins pipeline script to demonstrate secure pipelines
 
+## Project Structure
+
+```
+src/main/java/com/demo/demo/
+├── DemoApplication.java          # Application entry point (@SpringBootApplication only)
+└── controller/
+    └── HomeController.java       # Web layer (@RestController)
+
+src/test/java/com/demo/demo/
+├── DemoApplicationTests.java             # Application context smoke test
+└── controller/
+    └── HomeControllerTests.java          # HomeController web layer test
+```
+
+The application entry point and the web layer are kept in separate classes/packages so each has a single responsibility and can evolve independently (e.g. adding more controllers, services, or a data layer) without touching bootstrap code.
+
 ## Pre Requesites
 
 - minikube v1.18.1 - [Refer here for installation](https://kubernetes.io/docs/tasks/tools/install-minikube/)

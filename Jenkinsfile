@@ -29,6 +29,15 @@ pipeline {
         }
       }
     }
+    stage('Static Analysis') {
+      steps {
+        container('maven') {
+          // SpotBugs + FindSecBugs and the CycloneDX SBOM.
+          // Remove the skip flag once an NVD_API_KEY credential is configured.
+          sh 'mvn verify -DskipTests -Ddependency-check.skip=true'
+        }
+      }
+    }
     stage('Package') {
       parallel {
         stage('Create Jarfile') {

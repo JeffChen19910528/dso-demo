@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+	<!-- Informational only: flags every Spring MVC endpoint as an "entry point to review". -->
+	<Match>
+		<Bug pattern="SPRING_ENDPOINT"/>
+	</Match>
+</FindBugsFilter>

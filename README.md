@@ -7,8 +7,10 @@ Sample spring application with Jenkins pipeline script to demonstrate secure pip
 ```
 src/main/java/com/demo/demo/
 ├── DemoApplication.java          # Application entry point (@SpringBootApplication only)
-└── controller/
-    └── HomeController.java       # Web layer (@RestController)
+├── controller/
+│   └── HomeController.java       # Web layer (@RestController)
+└── web/
+    └── SecurityHeadersFilter.java  # Security response headers
 
 src/test/java/com/demo/demo/
 ├── DemoApplicationTests.java             # Application context smoke test
@@ -17,6 +19,22 @@ src/test/java/com/demo/demo/
 ```
 
 The application entry point and the web layer are kept in separate classes/packages so each has a single responsibility and can evolve independently (e.g. adding more controllers, services, or a data layer) without touching bootstrap code.
+
+## Build and Run
+
+Requires JDK 25 (Spring Boot 4.1) and Docker.
+
+```s
+./mvnw verify -Ddependency-check.skip=true   # tests, SpotBugs/FindSecBugs, SBOM
+docker build -t sample-app:latest .
+docker run -p 8080:8080 --memory 256m --cpus 0.5 --read-only --tmpfs /tmp sample-app:latest
+```
+
+The OWASP dependency check also runs during `verify` and fails the build on CVSS 4.0 or higher. Set the `NVD_API_KEY` environment variable before enabling it.
+
+The pod needs a 256Mi memory limit: under load testing the application was OOM-killed at 128Mi.
+Tomcat accepts up to 2500 concurrent connections per instance; scale out beyond that.
+TLS and HSTS are expected to be handled by the ingress.
 
 ## Pre Requesites
 

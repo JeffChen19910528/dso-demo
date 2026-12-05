@@ -4,42 +4,73 @@ metadata:
   labels:
     app: spring-build-ci
 spec:
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    # Same UID as the Jenkins inbound agent, so all containers can share the workspace
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    seccompProfile:
+      type: RuntimeDefault
   containers:
     - name: maven
-      image: maven:alpine
+      image: maven:3.9-eclipse-temurin-25
       command:
         - cat
       tty: true
+      env:
+        - name: MAVEN_CONFIG
+          value: /home/jenkins/.m2
+        - name: MAVEN_OPTS
+          value: -Duser.home=/home/jenkins -Dmaven.repo.local=/home/jenkins/.m2/repository
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
       volumeMounts:
         - name: m2
-          mountPath: /root/.m2/
+          mountPath: /home/jenkins/.m2
+        - name: tmp
+          mountPath: /tmp
     - name: docker-tools
       image: rmkanda/docker-tools:latest
       command:
         - cat
       tty: true
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
       volumeMounts:
-        - mountPath: /var/run
-          name: docker-sock
-        - mountPath: /tmp/trivycache/
-          name: trivycache
+        - name: trivycache
+          mountPath: /tmp/trivycache/
     - name: trufflehog
       image: rmkanda/trufflehog
       command:
         - cat
       tty: true
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
     - name: licensefinder
       image: licensefinder/license_finder
       command:
         - cat
       tty: true
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
   volumes:
     - name: m2
-      hostPath:
-        path: /tmp/.m2/
-    - name: docker-sock
-      hostPath:
-        path: /var/run
+      emptyDir: {}
+    - name: tmp
+      emptyDir: {}
     - name: trivycache
-      hostPath:
-        path: /tmp/trivycache/
+      emptyDir: {}

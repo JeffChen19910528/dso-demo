@@ -1,0 +1,10 @@
+.git
+.claude
+.mvn
+target
+imgs
+doc
+*.md
+Jenkinsfile
+*.yaml
+CLAUDE.md

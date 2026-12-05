@@ -53,4 +53,4 @@
 open http://minikube.local
 ```
 
-Note: The default password for dependency track is admin/admin
+Note: The default password for dependency track is admin/admin — change it immediately after the first login.

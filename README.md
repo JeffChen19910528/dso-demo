@@ -10,6 +10,10 @@ src/main/java/com/demo/demo/
 └── controller/
     └── HomeController.java       # Web layer (@RestController)
 
+src/main/resources/
+└── pages/
+    └── home.html                 # Content served at "/", loaded once at startup
+
 src/test/java/com/demo/demo/
 ├── DemoApplicationTests.java             # Application context smoke test
 └── controller/
